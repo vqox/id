@@ -1,9 +1,13 @@
-export default { async fetch(req) {
-  const b = await req.text();
-  let x = [...b.matchAll(/&id=([^&\s]+)/g)].at(-1)?.[1] ?? b.match(/\?id=([^&\s?]+)/)?.[1];
-  if (!x) return new Response("none found");
-  x = x.replace(/\+/g, '');
-  if (/^0x/i.test(x)) return new Response(String(parseInt(x, 16)));
-  const c = x.replace(/^0+/, '');
-  return new Response(/^\d+$/.test(c) ? c : "invalid id");
-}};
+export default {
+  async fetch(request) {
+    const body = await request.text();
+    const params = new URLSearchParams(body);
+    const ids = [];
+    for (const [key, value] of params) {
+      if (key.trim().toLowerCase() === 'id') ids.push(value);
+    }
+    const last = ids.at(-1)?.replace(/\+/g, '').replace(/^0+/, '');
+    const final = last ? (isNaN(last) ? String(parseInt(last, 16)) : last) : "none found";
+    return new Response(final);
+  }
+}
