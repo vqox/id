@@ -1,13 +1,9 @@
-export default {
-  async fetch(request) {
-    const body = await request.text();
-    const params = new URLSearchParams(body);
-    const ids = [];
-    for (const [key, value] of params) {
-      if (key.trim().toLowerCase() === 'id') ids.push(value);
-    }
-    const last = ids.at(-1)?.replace(/\+/g, '').replace(/^0+/, '');
-    const final = last ? (isNaN(last) ? String(parseInt(last, 16)) : last) : "none found";
-    return new Response(final);
-  }
-}
+export default { async fetch(req) {
+  const b = await req.text();
+  const m = [...b.matchAll(/[?&]id=([^&\s?]+)/g)];
+  if (!m.length) return new Response("none found");
+  const x = m.at(-1)[1].replace(/\+/g, '').replace(/%00/g, '');
+  if (/^0x/i.test(x)) return new Response(String(parseInt(x, 16)));
+  const c = x.replace(/^0+/, '');
+  return new Response(/^\d+$/.test(c) ? c : "invalid id");
+}};
